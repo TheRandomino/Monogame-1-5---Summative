@@ -1,25 +1,47 @@
 ﻿using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Audio;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
+using Microsoft.Xna.Framework.Media;
 
 namespace Monogame_1_5___Summative
 {
+    public enum screen
+    {
+        intro, clash, victory
+    }
+
     public class Game1 : Game
     {
         private GraphicsDeviceManager _graphics;
         private SpriteBatch _spriteBatch;
-
+        Texture2D fightBG;
+        Texture2D introBG;
+        /*temp*/ Texture2D tempSprite;
+        Texture2D iconTexture;
+        Rectangle window;
+        Rectangle fightBGRect;
+        Rectangle introBGRect;
+        /*temp*/ Rectangle tempSpriteRect;
+        SoundEffect clashSFX;
+        Song throughPatchesOfVioletInst;
         public Game1()
         {
             _graphics = new GraphicsDeviceManager(this);
             Content.RootDirectory = "Content";
             IsMouseVisible = true;
+           
         }
 
         protected override void Initialize()
         {
             // TODO: Add your initialization logic here
 
+            window = new Rectangle(0, 0, 800, 500);
+            _graphics.PreferredBackBufferHeight = window.Height;
+            _graphics.PreferredBackBufferWidth = window.Width;
+            this.Window.Title = "The Wild Hunt";
+            _graphics.ApplyChanges();
             base.Initialize();
         }
 
