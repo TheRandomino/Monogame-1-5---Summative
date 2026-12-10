@@ -27,11 +27,19 @@ namespace Monogame_1_5___Summative
         Rectangle window;
         Rectangle fightBGRect;
         Rectangle introBGRect;
-        Rectangle heathcliffRect;
+        Rectangle heathcliffMoveRect;
+        Rectangle heathcliffHurtRect;
+        Rectangle heathcliffSwingRect;
+        Rectangle erlkingMoveRect;
+        Rectangle erlkingHurtRect;
         Rectangle erlkingRect;
         SoundEffect clashSFX;
         Song throughPatchesOfVioletInst;
         screen currentScreen;
+        Vector2 clashWinSpeed;
+        Vector2 clashLoseSpeed;
+        Vector2 clashWinKnockback;
+        Vector2 clashLoseKnockback;
         public Game1()
         {
             _graphics = new GraphicsDeviceManager(this);
@@ -51,7 +59,9 @@ namespace Monogame_1_5___Summative
             /*Change to intro when finished*/ currentScreen = screen.clash;
             fightBGRect = new Rectangle(0, 0, 800, 500);
             introBGRect = new Rectangle(0, 0, 800, 500);
-
+            heathcliffMoveRect = new Rectangle(0, 300, 201, 150);
+            erlkingMoveRect = new Rectangle(window.Width - 240, 267, 359, 183);
+            clashWinSpeed = new Vector2(1, 0);
             base.Initialize();
         }
 
@@ -78,7 +88,11 @@ namespace Monogame_1_5___Summative
 
             if (currentScreen == screen.clash)
             {
-                
+                while (/*erlkingMoveRect.X != window.Width/2*/currentScreen == screen.clash)
+                {
+                    erlkingMoveRect.X -= (int)clashWinSpeed.X;
+                }
+;
             }
             if (currentScreen == screen.intro)
             {
@@ -99,6 +113,8 @@ namespace Monogame_1_5___Summative
             if (currentScreen == screen.clash)
             {
                 _spriteBatch.Draw(fightBG, fightBGRect, Color.White);
+                _spriteBatch.Draw(heathcliffMove, heathcliffMoveRect, Color.MediumPurple);
+                _spriteBatch.Draw(erlkingMove, erlkingMoveRect, null, Color.MediumPurple, 0f, Vector2.Zero, SpriteEffects.FlipHorizontally, 1f);
             }
             if (currentScreen == screen.intro)
             {
