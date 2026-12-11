@@ -3,10 +3,11 @@ using Microsoft.Xna.Framework.Audio;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
 using Microsoft.Xna.Framework.Media;
+using System;
 
 namespace Monogame_1_5___Summative
 {
-    public enum screen
+    public enum Screen
     {
         intro, clash, victory
     }
@@ -35,11 +36,17 @@ namespace Monogame_1_5___Summative
         Rectangle erlkingRect;
         SoundEffect clashSFX;
         Song throughPatchesOfVioletInst;
-        screen currentScreen;
+        Screen currentScreen;
         Vector2 clashWinSpeed;
         Vector2 clashLoseSpeed;
         Vector2 clashWinKnockback;
         Vector2 clashLoseKnockback;
+        string clashResult;
+        string heathcliffState = "move";
+        string erlkingState = "move";
+        bool clash;
+        int clashNum;
+        Random generator = new Random();
         public Game1()
         {
             _graphics = new GraphicsDeviceManager(this);
@@ -56,12 +63,13 @@ namespace Monogame_1_5___Summative
             _graphics.PreferredBackBufferWidth = window.Width;
             this.Window.Title = "The Wild Hunt";
             _graphics.ApplyChanges();
-            /*Change to intro when finished*/ currentScreen = screen.clash;
+            currentScreen = Screen.clash;
             fightBGRect = new Rectangle(0, 0, 800, 500);
             introBGRect = new Rectangle(0, 0, 800, 500);
             heathcliffMoveRect = new Rectangle(0, 300, 201, 150);
             erlkingMoveRect = new Rectangle(window.Width - 240, 267, 359, 183);
-            clashWinSpeed = new Vector2(1, 0);
+            clashLoseSpeed = new Vector2(8, 0);
+
             base.Initialize();
         }
 
@@ -77,6 +85,8 @@ namespace Monogame_1_5___Summative
             erlkingHurt  = Content.Load<Texture2D>("erlkingHurt");
             erlkingMove = Content.Load<Texture2D>("erlkingMove");
             erlkingPierce = Content.Load<Texture2D>("erlkingPierce");
+            clashSFX = Content.Load<SoundEffect>("limbus_company_clash");
+            throughPatchesOfVioletInst = Content.Load<Song>("throughPatchesOfVioletInstrumental");
 
 
         }
@@ -86,19 +96,44 @@ namespace Monogame_1_5___Summative
             if (GamePad.GetState(PlayerIndex.One).Buttons.Back == ButtonState.Pressed || Keyboard.GetState().IsKeyDown(Keys.Escape))
                 Exit();
 
-            if (currentScreen == screen.clash)
+            if (currentScreen == Screen.clash)
             {
-                while (/*erlkingMoveRect.X != window.Width/2*/currentScreen == screen.clash)
+                if (erlkingMoveRect.X >= window.Width / 2)
                 {
-                    erlkingMoveRect.X -= (int)clashWinSpeed.X;
+                    erlkingMoveRect.X -= (int)clashLoseSpeed.X;
+                }
+                if (heathcliffMoveRect.X <= window.Width / 2 - heathcliffMoveRect.X)
+                {
+                    heathcliffMoveRect.X += (int)clashLoseSpeed.X;
+                }
+                if (erlkingMoveRect.X <= window.Width / 2 && heathcliffMoveRect.X >= window.Width / 2 - heathcliffMoveRect.X)
+                {
+                    clash = true;
+                }
+                if (clash = true)
+                {
+                    clashNum = generator.Next(1, 3);
+                    if (clashNum == 1)
+                    {
+                        clashResult = "heathcliffWin";
+                    }
+                    else
+                    {
+                        clashResult = "Erlking Win";
+                    }
+                    if (clashResult == "heathcliffWin")
+                    {
+                        heathcliffState = "swing";
+                    }
+;
                 }
 ;
             }
-            if (currentScreen == screen.intro)
+            if (currentScreen == Screen.intro)
             {
                 
             }
-            if (currentScreen == screen.victory)
+            if (currentScreen == Screen.victory)
             {
                 
             }
@@ -110,17 +145,21 @@ namespace Monogame_1_5___Summative
             GraphicsDevice.Clear(Color.Black);
             _spriteBatch.Begin();
 
-            if (currentScreen == screen.clash)
+            if (currentScreen == Screen.clash)
             {
                 _spriteBatch.Draw(fightBG, fightBGRect, Color.White);
-                _spriteBatch.Draw(heathcliffMove, heathcliffMoveRect, Color.MediumPurple);
+                if (heathcliffState == "move")
+                {
+                    _spriteBatch.Draw(heathcliffMove, heathcliffMoveRect, Color.MediumPurple);
+                }
+               
                 _spriteBatch.Draw(erlkingMove, erlkingMoveRect, null, Color.MediumPurple, 0f, Vector2.Zero, SpriteEffects.FlipHorizontally, 1f);
             }
-            if (currentScreen == screen.intro)
+            if (currentScreen == Screen.intro)
             {
                 _spriteBatch.Draw(introBG, introBGRect, Color.White);
             }
-            if (currentScreen == screen.victory)
+            if (currentScreen == Screen.victory)
             {
                 //_spriteBatch.Draw
             }
