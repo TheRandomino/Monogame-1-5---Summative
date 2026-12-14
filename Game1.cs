@@ -12,6 +12,16 @@ namespace Monogame_1_5___Summative
         intro, clash, victory
     }
 
+    public enum CharacterState
+    {
+        move, hurt, attack
+    }
+    public enum ClashResult
+    {
+        win, lose
+    }
+
+
     public class Game1 : Game
     {
         private GraphicsDeviceManager _graphics;
@@ -28,11 +38,7 @@ namespace Monogame_1_5___Summative
         Rectangle window;
         Rectangle fightBGRect;
         Rectangle introBGRect;
-        Rectangle heathcliffMoveRect;
-        Rectangle heathcliffHurtRect;
-        Rectangle heathcliffSwingRect;
-        Rectangle erlkingMoveRect;
-        Rectangle erlkingHurtRect;
+        Rectangle heathcliffRect;
         Rectangle erlkingRect;
         SoundEffect clashSFX;
         Song throughPatchesOfVioletInst;
@@ -41,9 +47,9 @@ namespace Monogame_1_5___Summative
         Vector2 clashLoseSpeed;
         Vector2 clashWinKnockback;
         Vector2 clashLoseKnockback;
-        string clashResult;
-        string heathcliffState = "move";
-        string erlkingState = "move";
+        ClashResult clashResult;
+        CharacterState heathcliffState = CharacterState.move;
+        CharacterState erlkingState = CharacterState.move;
         bool clash;
         int clashNum;
         Random generator = new Random();
@@ -66,8 +72,8 @@ namespace Monogame_1_5___Summative
             currentScreen = Screen.clash;
             fightBGRect = new Rectangle(0, 0, 800, 500);
             introBGRect = new Rectangle(0, 0, 800, 500);
-            heathcliffMoveRect = new Rectangle(0, 300, 201, 150);
-            erlkingMoveRect = new Rectangle(window.Width - 240, 267, 359, 183);
+            heathcliffRect = new Rectangle(0, 300, 201, 150);
+            erlkingRect = new Rectangle(window.Width - 240, 267, 359, 183);
             clashLoseSpeed = new Vector2(8, 0);
 
             base.Initialize();
@@ -98,36 +104,43 @@ namespace Monogame_1_5___Summative
 
             if (currentScreen == Screen.clash)
             {
-                if (erlkingMoveRect.X >= window.Width / 2)
-                {
-                    erlkingMoveRect.X -= (int)clashLoseSpeed.X;
-                }
-                if (heathcliffMoveRect.X <= window.Width / 2 - heathcliffMoveRect.X)
-                {
-                    heathcliffMoveRect.X += (int)clashLoseSpeed.X;
-                }
-                if (erlkingMoveRect.X <= window.Width / 2 && heathcliffMoveRect.X >= window.Width / 2 - heathcliffMoveRect.X)
-                {
-                    clash = true;
-                }
-                if (clash = true)
+                if (clash)
                 {
                     clashNum = generator.Next(1, 3);
                     if (clashNum == 1)
                     {
-                        clashResult = "heathcliffWin";
+                        clashResult = ClashResult.win;
                     }
                     else
                     {
-                        clashResult = "Erlking Win";
+                        clashResult = ClashResult.lose;
                     }
-                    if (clashResult == "heathcliffWin")
+                    if (clashResult == ClashResult.win)
                     {
-                        heathcliffState = "swing";
+                        heathcliffState = CharacterState.attack;
+                        erlkingState = CharacterState.hurt;
+                        erlkingRect.X = (window.Width / 2) - 100;
+                        erlkingRect.X += (int)clashLoseSpeed.X;
                     }
-;
+                    else
+                    {
+                        heathcliffState = CharacterState.hurt;
+                        erlkingState = CharacterState.attack;
+                    }
+
                 }
-;
+                if (erlkingRect.X >= window.Width / 2)
+                {
+                    erlkingRect.X -= (int)clashLoseSpeed.X;
+                }
+                if (heathcliffRect.X <= window.Width / 2 - heathcliffRect.X)
+                {
+                    heathcliffRect.X += (int)clashLoseSpeed.X;
+                }
+                if (erlkingRect.X <= window.Width / 2 && heathcliffRect.X >= window.Width / 2 - heathcliffRect.X)
+                {
+                    clash = true;
+                }
             }
             if (currentScreen == Screen.intro)
             {
@@ -148,12 +161,42 @@ namespace Monogame_1_5___Summative
             if (currentScreen == Screen.clash)
             {
                 _spriteBatch.Draw(fightBG, fightBGRect, Color.White);
-                if (heathcliffState == "move")
+                if (heathcliffState == CharacterState.move)
                 {
-                    _spriteBatch.Draw(heathcliffMove, heathcliffMoveRect, Color.MediumPurple);
+                    heathcliffRect.Width = 201;
+                    heathcliffRect.Height = 150;
+                    _spriteBatch.Draw(heathcliffMove, heathcliffRect, Color.MediumPurple);
                 }
-               
-                _spriteBatch.Draw(erlkingMove, erlkingMoveRect, null, Color.MediumPurple, 0f, Vector2.Zero, SpriteEffects.FlipHorizontally, 1f);
+                if (heathcliffState == CharacterState.hurt)
+                {
+                    heathcliffRect.Width = 191;
+                    heathcliffRect.Height = 150;
+                    _spriteBatch.Draw(heathcliffHurt, heathcliffRect, Color.MediumPurple);
+                }
+                if (heathcliffState == CharacterState.attack)
+                {
+                    heathcliffRect.Width = 217;
+                    heathcliffRect.Height = 150;
+                    _spriteBatch.Draw(HeathcliffSwing, heathcliffRect, Color.MediumPurple);
+                }
+                if (erlkingState == CharacterState.move)
+                {
+                    erlkingRect.Width = 359;
+                    erlkingRect.Height = 183;
+                    _spriteBatch.Draw(erlkingMove, erlkingRect, null, Color.MediumPurple, 0f, Vector2.Zero, SpriteEffects.FlipHorizontally, 1f);
+                }
+                if (erlkingState == CharacterState.hurt)
+                {
+                    erlkingRect.Width = 248;
+                    erlkingRect.Height = 173;
+                    _spriteBatch.Draw(erlkingHurt, erlkingRect, null, Color.MediumPurple, 0f, Vector2.Zero, SpriteEffects.FlipHorizontally, 1f);
+                }
+                if (erlkingState == CharacterState.attack)
+                {
+                    erlkingRect.Width = 411;
+                    erlkingRect.Height = 188;
+                    _spriteBatch.Draw(erlkingPierce, erlkingRect, null, Color.MediumPurple, 0f, Vector2.Zero, SpriteEffects.FlipHorizontally, 1f);
+                }
             }
             if (currentScreen == Screen.intro)
             {
