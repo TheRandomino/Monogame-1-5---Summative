@@ -47,10 +47,11 @@ namespace Monogame_1_5___Summative
         Vector2 clashLoseSpeed;
         Vector2 clashWinKnockback;
         Vector2 clashLoseKnockback;
+        Vector2 heathcliffSpeed, erlkingSpeed;
         ClashResult clashResult;
         CharacterState heathcliffState = CharacterState.move;
         CharacterState erlkingState = CharacterState.move;
-        bool clash;
+        bool clash = false;
         int clashNum;
         Random generator = new Random();
         public Game1()
@@ -75,6 +76,8 @@ namespace Monogame_1_5___Summative
             heathcliffRect = new Rectangle(0, 300, 201, 150);
             erlkingRect = new Rectangle(window.Width - 240, 267, 359, 183);
             clashLoseSpeed = new Vector2(8, 0);
+            heathcliffSpeed = new Vector2(8, 0);
+            erlkingSpeed = new Vector2(-8, 0);
 
             base.Initialize();
         }
@@ -87,7 +90,7 @@ namespace Monogame_1_5___Summative
             iconTexture = Content.Load<Texture2D>("heathcliffIcon");
             heathcliffHurt = Content.Load<Texture2D>("heathcliffHurt");
             heathcliffMove = Content.Load<Texture2D>("heathcliffMove");
-            HeathcliffSwing = Content.Load<Texture2D>("HeathcliffSwing");
+            HeathcliffSwing = Content.Load<Texture2D>("heathcliffDownSwing");
             erlkingHurt  = Content.Load<Texture2D>("erlkingHurt");
             erlkingMove = Content.Load<Texture2D>("erlkingMove");
             erlkingPierce = Content.Load<Texture2D>("erlkingPierce");
@@ -104,42 +107,58 @@ namespace Monogame_1_5___Summative
 
             if (currentScreen == Screen.clash)
             {
+                
                 if (clash)
                 {
+                    clashSFX.Play();
                     clashNum = generator.Next(1, 3);
                     if (clashNum == 1)
                     {
                         clashResult = ClashResult.win;
+                        heathcliffState = CharacterState.attack;
+                        erlkingState = CharacterState.hurt;
+                        clash = false;
+                        
                     }
                     else
                     {
                         clashResult = ClashResult.lose;
-                    }
-                    if (clashResult == ClashResult.win)
-                    {
-                        heathcliffState = CharacterState.attack;
-                        erlkingState = CharacterState.hurt;
-                        erlkingRect.X = (window.Width / 2) - 100;
-                        erlkingRect.X += (int)clashLoseSpeed.X;
-                    }
-                    else
-                    {
                         heathcliffState = CharacterState.hurt;
                         erlkingState = CharacterState.attack;
+                        clash = false;
                     }
 
+                    erlkingSpeed *= -1;
+                    erlkingRect.X += (int)clashLoseSpeed.X;
+
+                    heathcliffSpeed *= -1;
+                    heathcliffRect.X += (int)heathcliffSpeed.X;
+
+
                 }
+
+                // Moves while they are not in the center
                 if (erlkingRect.X >= window.Width / 2)
                 {
-                    erlkingRect.X -= (int)clashLoseSpeed.X;
+                    erlkingRect.X += (int)erlkingSpeed.X;
                 }
                 if (heathcliffRect.X <= window.Width / 2 - heathcliffRect.X)
                 {
-                    heathcliffRect.X += (int)clashLoseSpeed.X;
+                    heathcliffRect.X += (int)heathcliffSpeed.X;
                 }
                 if (erlkingRect.X <= window.Width / 2 && heathcliffRect.X >= window.Width / 2 - heathcliffRect.X)
                 {
                     clash = true;
+                }
+                if (erlkingRect.X > (window.Width - 240) - 1)
+                {
+                    erlkingSpeed *= -1;
+                    erlkingState = CharacterState.move;
+                }
+                if (heathcliffRect.X < -1)
+                {
+                    heathcliffSpeed *= -1;
+                    heathcliffState = CharacterState.move;
                 }
             }
             if (currentScreen == Screen.intro)
