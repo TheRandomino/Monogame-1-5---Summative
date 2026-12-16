@@ -13,6 +13,17 @@
 
 #---------------------------------- Content ---------------------------------#
 
+#begin BebasNeue-Regular.ttf
+/copy:BebasNeue-Regular.ttf
+
+#begin BebasNeue.spritefont
+/importer:FontDescriptionImporter
+/processor:FontDescriptionProcessor
+/processorParam:PremultiplyAlpha=True
+/processorParam:TextureFormat=Compressed
+/processorParam:Version=3.8.6.1
+/build:BebasNeue.spritefont
+
 #begin canto6.png
 /importer:TextureImporter
 /processor:TextureProcessor
@@ -25,6 +36,19 @@
 /processorParam:TextureFormat=Color
 /processorParam:Version=3.8.6.1
 /build:canto6.png
+
+#begin clashVFX.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/processorParam:Version=3.8.6.1
+/build:clashVFX.png
 
 #begin erlkingFightBG.png
 /importer:TextureImporter

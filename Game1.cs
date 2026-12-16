@@ -35,11 +35,13 @@ namespace Monogame_1_5___Summative
         Texture2D erlkingMove;
         Texture2D erlkingHurt;
         Texture2D erlkingPierce;
+        Texture2D clashVFX;
         Rectangle window;
         Rectangle fightBGRect;
         Rectangle introBGRect;
         Rectangle heathcliffRect;
         Rectangle erlkingRect;
+        Rectangle clashVFXRect;
         SoundEffect clashSFX;
         Song throughPatchesOfVioletInst;
         Screen currentScreen;
@@ -52,8 +54,11 @@ namespace Monogame_1_5___Summative
         CharacterState heathcliffState = CharacterState.move;
         CharacterState erlkingState = CharacterState.move;
         bool clash = false;
-        int clashNum;
+        int clashNum, heathcliffWinNum;
+        float finalClashEndTime;
         Random generator = new Random();
+        MouseState mouseState, prevMouseState;
+        SpriteFont introFont;
         public Game1()
         {
             _graphics = new GraphicsDeviceManager(this);
@@ -70,7 +75,7 @@ namespace Monogame_1_5___Summative
             _graphics.PreferredBackBufferWidth = window.Width;
             this.Window.Title = "The Wild Hunt";
             _graphics.ApplyChanges();
-            currentScreen = Screen.clash;
+            currentScreen = Screen.intro;
             fightBGRect = new Rectangle(0, 0, 800, 500);
             introBGRect = new Rectangle(0, 0, 800, 500);
             heathcliffRect = new Rectangle(0, 300, 201, 150);
@@ -78,8 +83,11 @@ namespace Monogame_1_5___Summative
             clashLoseSpeed = new Vector2(8, 0);
             heathcliffSpeed = new Vector2(8, 0);
             erlkingSpeed = new Vector2(-8, 0);
+            clashVFXRect = new Rectangle(window.Width / 2 - 75, window.Height / 2 - clashVFXRect.Height / 2, 150, 150); 
 
             base.Initialize();
+
+            MediaPlayer.Play(throughPatchesOfVioletInst);
         }
 
         protected override void LoadContent()
@@ -96,18 +104,20 @@ namespace Monogame_1_5___Summative
             erlkingPierce = Content.Load<Texture2D>("erlkingPierce");
             clashSFX = Content.Load<SoundEffect>("limbus_company_clash");
             throughPatchesOfVioletInst = Content.Load<Song>("throughPatchesOfVioletInstrumental");
-
+            clashVFX = Content.Load<Texture2D>("clashVFX");
+            introFont = Content.Load<SpriteFont>("BebasNeue");
 
         }
 
         protected override void Update(GameTime gameTime)
         {
+            prevMouseState = mouseState;
+            mouseState = Mouse.GetState();
             if (GamePad.GetState(PlayerIndex.One).Buttons.Back == ButtonState.Pressed || Keyboard.GetState().IsKeyDown(Keys.Escape))
                 Exit();
 
             if (currentScreen == Screen.clash)
             {
-                
                 if (clash)
                 {
                     clashSFX.Play();
@@ -118,7 +128,7 @@ namespace Monogame_1_5___Summative
                         heathcliffState = CharacterState.attack;
                         erlkingState = CharacterState.hurt;
                         clash = false;
-                        
+                        heathcliffWinNum += 1;
                     }
                     else
                     {
@@ -160,16 +170,27 @@ namespace Monogame_1_5___Summative
                     heathcliffSpeed *= -1;
                     heathcliffState = CharacterState.move;
                 }
+                if (heathcliffWinNum == 10)
+                {
+                    finalClashEndTime -= (float)gameTime.ElapsedGameTime.TotalSeconds;
+                    if (finalClashEndTime == .5)
+                    {
+                        currentScreen = Screen.victory;
+                    }
+                }
+                if (currentScreen == Screen.intro)
+                {
+                    if (mouseState.LeftButton == ButtonState.Pressed && prevMouseState.LeftButton == ButtonState.Released)
+                    {
+                        currentScreen = Screen.clash;
+                    }
+                }
+                if (currentScreen == Screen.victory)
+                {
+
+                }
+                base.Update(gameTime);
             }
-            if (currentScreen == Screen.intro)
-            {
-                
-            }
-            if (currentScreen == Screen.victory)
-            {
-                
-            }
-            base.Update(gameTime);
         }
 
         protected override void Draw(GameTime gameTime)
@@ -216,10 +237,16 @@ namespace Monogame_1_5___Summative
                     erlkingRect.Height = 188;
                     _spriteBatch.Draw(erlkingPierce, erlkingRect, null, Color.MediumPurple, 0f, Vector2.Zero, SpriteEffects.FlipHorizontally, 1f);
                 }
+                if (clash)
+                {
+                    _spriteBatch.Draw(clashVFX, clashVFXRect, Color.Orange);
+                }
             }
             if (currentScreen == Screen.intro)
             {
                 _spriteBatch.Draw(introBG, introBGRect, Color.White);
+                _spriteBatch.DrawString(introFont, "Click To Start", new Vector2((window.Width / 2) - 80, (window.Height / 3) + 100), Color.White);
+                _spriteBatch.DrawString(introFont, "Canto 6: The Heartbreaking", new Vector2((window.Width / 4) + 30, window.Height / 3), Color.White);
             }
             if (currentScreen == Screen.victory)
             {
